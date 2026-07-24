@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sultanım'a</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Cinzel:wght@500;600&display=swap');
+
+  :root{
+    --midnight:#0b1f1c;
+    --midnight-2:#123330;
+    --gold:#c9a24b;
+    --gold-soft:#e6c877;
+    --burgundy:#7a2131;
+    --parchment:#f3e9d2;
+    --ivory:#f6efe1;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0; padding:0; width:100%; min-height:100%;
+    background:
+      radial-gradient(ellipse at 50% -10%, #1c453f 0%, transparent 55%),
+      linear-gradient(180deg, var(--midnight) 0%, #081512 100%);
+    overflow-x:hidden;
+    font-family:'Cormorant Garamond', serif;
+    color:var(--ivory);
+  }
+
+  #stars{
+    position:fixed; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:1;
+  }
+
+  .wrap{
+    position:relative; z-index:2;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:40px 20px;
+  }
+
+  .eyebrow{
+    font-family:'Cinzel', serif;
+    font-size:0.7rem;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    opacity:0.85;
+    margin-bottom:18px;
+    text-align:center;
+  }
+
+  /* ---- Mühür / Seal ---- */
+  #sealStage{
+    display:flex; flex-direction:column; align-items:center;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  #sealStage.hide{
+    opacity:0; transform:scale(0.85);
+    pointer-events:none;
+    position:absolute;
+  }
+
+  .seal{
+    width:150px; height:150px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #9c3346, var(--burgundy) 60%, #4d1420 100%);
+    box-shadow:
+      0 0 0 3px rgba(201,162,75,0.5),
+      0 0 40px rgba(122,33,49,0.55),
+      inset 0 0 25px rgba(0,0,0,0.45);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    animation: breathe 3.4s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.035); }
+  }
+
+  .seal svg{ width:78px; height:78px; }
+  .seal-ring{
+    position:absolute; inset:-10px;
+    border-radius:50%;
+    border:1px dashed rgba(201,162,75,0.35);
+    animation:spin 22s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .tap-hint{
+    margin-top:22px;
+    font-family:'Cinzel', serif;
+    font-size:0.72rem;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    opacity:0.8;
+    animation:pulseHint 2.2s ease-in-out infinite;
+  }
+  @keyframes pulseHint{
+    0%,100%{ opacity:0.45; }
+    50%{ opacity:0.95; }
+  }
+
+  /* ---- Letter ---- */
+  #letterStage{
+    opacity:0;
+    transform:translateY(30px);
+    transition:opacity 0.9s ease, transform 0.9s ease;
+    max-width:560px;
+    width:100%;
+  }
+  #letterStage.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  .letter{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), transparent 40%),
+      var(--parchment);
+    color:#2b2116;
+    border-radius:4px;
+    padding:44px 38px 38px;
+    box-shadow:
+      0 25px 60px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(201,162,75,0.4);
+    position:relative;
+  }
+  .letter::before{
+    content:"";
+    position:absolute; inset:10px;
+    border:1px solid rgba(122,33,49,0.25);
+    pointer-events:none;
+  }
+
+  .letter-heading{
+    font-family:'Cinzel', serif;
+    font-size:0.68rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--burgundy);
+    text-align:center;
+    margin-bottom:22px;
+  }
+
+  .letter-title{
+    text-align:center;
+    font-size:2rem;
+    font-weight:600;
+    color:#3a1620;
+    margin:0 0 26px;
+  }
+
+  #letterBody{
+    font-size:1.18rem;
+    line-height:1.85;
+    white-space:pre-wrap;
+    min-height:210px;
+  }
+
+  .cursor{
+    display:inline-block;
+    width:2px; height:1.1em;
+    background:var(--burgundy);
+    margin-left:2px;
+    vertical-align:text-bottom;
+    animation:blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .signature{
+    margin-top:26px;
+    text-align:right;
+    font-style:italic;
+    font-size:1.25rem;
+    color:var(--burgundy);
+    opacity:0;
+    transition:opacity 0.8s ease;
+  }
+  .signature.show{ opacity:1; }
+
+  #replayBtn{
+    display:block;
+    margin:26px auto 0;
+    background:none;
+    border:1px solid rgba(201,162,75,0.5);
+    color:var(--gold-soft);
+    font-family:'Cinzel', serif;
+    font-size:0.68rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    padding:12px 26px;
+    border-radius:30px;
+    cursor:pointer;
+    opacity:0;
+    transition:opacity 0.6s ease, background 0.2s ease, transform 0.2s ease;
+  }
+  #replayBtn.show{ opacity:0.85; }
+  #replayBtn:hover{ background:rgba(201,162,75,0.12); transform:translateY(-1px); }
+
+  #burstCanvas{
+    position:fixed; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:5;
+  }
+
+  @media (max-width:480px){
+    .letter{ padding:34px 22px 28px; }
+    .letter-title{ font-size:1.6rem; }
+    #letterBody{ font-size:1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<canvas id="burstCanvas"></canvas>
+
+<div class="wrap">
+  <div class="eyebrow">— bir mühür seni bekliyor —</div>
+
+  <div id="sealStage">
+    <div class="seal">
+      <div class="seal-ring"></div>
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path id="tughra" d="M20 70 C 20 40, 35 20, 50 20 C 65 20, 78 32, 78 48 C 78 62, 66 70, 55 66 C 47 63, 47 52, 55 50 C 60 48, 64 52, 62 56"
+          stroke="#e6c877" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <circle cx="50" cy="50" r="3" fill="#e6c877"/>
+      </svg>
+    </div>
+    <div class="tap-hint">mührü aç</div>
+  </div>
+
+  <div id="letterStage">
+    <div class="letter">
+      <div class="letter-heading">Sultanım'a</div>
+      <div class="letter-title">Bir Mektup</div>
+      <div id="letterBody"></div>
+      <div class="signature" id="signature">— seni seven —</div>
+    </div>
+    <button id="replayBtn">mektubu yeniden oku</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Yıldız arka planı ---------- */
+const starsCanvas = document.getElementById('stars');
+const sctx = starsCanvas.getContext('2d');
+let stars = [];
+function resizeStars(){
+  starsCanvas.width = window.innerWidth;
+  starsCanvas.height = window.innerHeight;
+  stars = [];
+  const count = Math.floor((window.innerWidth * window.innerHeight) / 9000);
+  for(let i=0;i<count;i++){
+    stars.push({
+      x: Math.random()*starsCanvas.width,
+      y: Math.random()*starsCanvas.height,
+      r: Math.random()*1.3 + 0.3,
+      phase: Math.random()*Math.PI*2,
+      speed: 0.4 + Math.random()*0.8
+    });
+  }
+}
+resizeStars();
+window.addEventListener('resize', resizeStars);
+
+let t = 0;
+function drawStars(){
+  t += 0.016;
+  sctx.clearRect(0,0,starsCanvas.width, starsCanvas.height);
+  stars.forEach(s=>{
+    const alpha = 0.35 + 0.5 * Math.abs(Math.sin(t*s.speed + s.phase));
+    sctx.beginPath();
+    sctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    sctx.fillStyle = `rgba(230,200,119,${alpha})`;
+    sctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ---------- Mühür animasyonu ---------- */
+const tughra = document.getElementById('tughra');
+const len = tughra.getTotalLength();
+tughra.style.strokeDasharray = len;
+tughra.style.strokeDashoffset = 0;
+
+const sealStage = document.getElementById('sealStage');
+const letterStage = document.getElementById('letterStage');
+
+sealStage.addEventListener('click', openSeal);
+sealStage.addEventListener('touchend', function(e){ e.preventDefault(); openSeal(); }, {passive:false});
+
+let opened = false;
+function openSeal(){
+  if(opened) return;
+  opened = true;
+  sealStage.classList.add('hide');
+  setTimeout(()=>{
+    letterStage.classList.add('show');
+    typeLetter();
+    goldBurst(window.innerWidth/2, window.innerHeight*0.35);
+  }, 350);
+}
+
+/* ---------- Mektup metni + daktilo efekti ---------- */
+const fullText = `Sultanım,
+
+Bu satırları sana, aklımdan hiç çıkmayan o gülüşünü düşünerek yazıyorum.
+
+Sen bu hayata gelen en güzel sürpriz, en anlamlı tesadüfsün. Yanında geçen her an, dünyanın biraz daha yavaş, biraz daha güzel aktığı andır.
+
+Bunu bilmeni istedim: sen benim sultanımsın. Bugün de, yarın da, her gün de.
+
+Seni seviyorum.`;
+
+const letterBody = document.getElementById('letterBody');
+const signature = document.getElementById('signature');
+const replayBtn = document.getElementById('replayBtn');
+
+function typeLetter(){
+  letterBody.innerHTML = '';
+  signature.classList.remove('show');
+  replayBtn.classList.remove('show');
+  let i = 0;
+  const cursorSpan = document.createElement('span');
+  cursorSpan.className = 'cursor';
+
+  function step(){
+    if(i <= fullText.length){
+      letterBody.textContent = fullText.slice(0, i);
+      letterBody.appendChild(cursorSpan);
+      i++;
+      const c = fullText[i-1];
+      const delay = (c === '.' || c === ',') ? 120 : (c === '\n' ? 200 : 22 + Math.random()*28);
+      setTimeout(step, delay);
+    } else {
+      cursorSpan.remove();
+      signature.classList.add('show');
+      replayBtn.classList.add('show');
+      goldBurst(window.innerWidth/2, window.innerHeight*0.5, 60);
+    }
+  }
+  step();
+}
+
+replayBtn.addEventListener('click', ()=>{
+  typeLetter();
+});
+
+/* ---------- Altın patlama efekti ---------- */
+const burstCanvas = document.getElementById('burstCanvas');
+const bctx = burstCanvas.getContext('2d');
+function resizeBurst(){
+  burstCanvas.width = window.innerWidth;
+  burstCanvas.height = window.innerHeight;
+}
+resizeBurst();
+window.addEventListener('resize', resizeBurst);
+
+let particles = [];
+function goldBurst(x, y, n=40){
+  for(let i=0;i<n;i++){
+    const angle = Math.random()*Math.PI*2;
+    const speed = 2 + Math.random()*4;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle)*speed,
+      vy: Math.sin(angle)*speed - 1,
+      r: Math.random()*2.5 + 1,
+      life: 1,
+      color: Math.random() > 0.5 ? '#e6c877' : '#f3e9d2'
+    });
+  }
+}
+
+function animateBurst(){
+  bctx.clearRect(0,0,burstCanvas.width, burstCanvas.height);
+  particles.forEach(p=>{
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.05;
+    p.life -= 0.012;
+    if(p.life > 0){
+      bctx.globalAlpha = Math.max(p.life,0);
+      bctx.beginPath();
+      bctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      bctx.fillStyle = p.color;
+      bctx.shadowColor = p.color;
+      bctx.shadowBlur = 8;
+      bctx.fill();
+    }
+  });
+  bctx.globalAlpha = 1;
+  particles = particles.filter(p=>p.life>0);
+  requestAnimationFrame(animateBurst);
+}
+animateBurst();
+</script>
+
+</body>
+</html>
